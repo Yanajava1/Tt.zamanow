@@ -1,0 +1,38 @@
+name: Bangun APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Siapkan proyek Capacitor
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
+          mkdir www
+          cp index.html www/index.html
+          node -e "const fs=require('fs'),c=require('./config.json');let s=fs.readFileSync('www/index.html','utf8');s=s.replace('__BANNER__',c.bannerId).replace('__INTER__',c.interstitialId).replace('__TEST__',String(c.testMode));fs.writeFileSync('www/index.html',s)"
+          npx cap init "$(node -p "require('./config.json').appName")" "$(node -p "require('./config.json').packageName")" --web-dir=www
+          npx cap add android
+          APPID=$(node -p "require('./config.json').appId")
+          sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$APPID\"/></application>#" android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Bangun APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tts-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

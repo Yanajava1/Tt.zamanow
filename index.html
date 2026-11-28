@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TTS Klasik</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Libre+Baskerville:wght@400;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e6e8d8;--ink:#1b1b1b;--pen:#1b3f9c;--red:#b3261e;--hl:#f6e27a;--hl2:#f0b429;--blk:#1b1b1b;--line:#1b1b1b;--ok:#2e7d32;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%231b3f9c' stroke-opacity='.18' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 12l3 7 7 1-5 5 2 8-7-4-7 4 2-8-5-5 7-1z'/%3E%3Crect x='78' y='14' width='20' height='20'/%3E%3Cpath d='M88 14v20M78 24h20'/%3E%3Cpath d='M20 98l22-22 8 8-22 22-10 2zM42 76l6-6 8 8-6 6'/%3E%3Ccircle cx='90' cy='84' r='9'/%3E%3Cpath d='M97 91l10 10'/%3E%3C/svg%3E");
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#23251d;--ink:#e8e6d6;--pen:#8fb0ff;--red:#ff7b70;--hl:#5a4f1a;--hl2:#8a6d12;--blk:#0d0d0b;--line:#e8e6d6;--ok:#7bd88a;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%238fb0ff' stroke-opacity='.16' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 12l3 7 7 1-5 5 2 8-7-4-7 4 2-8-5-5 7-1z'/%3E%3Crect x='78' y='14' width='20' height='20'/%3E%3Cpath d='M88 14v20M78 24h20'/%3E%3Cpath d='M20 98l22-22 8 8-22 22-10 2zM42 76l6-6 8 8-6 6'/%3E%3Ccircle cx='90' cy='84' r='9'/%3E%3Cpath d='M97 91l10 10'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{--paper:#23251d;--ink:#e8e6d6;--pen:#8fb0ff;--red:#ff7b70;--hl:#5a4f1a;--hl2:#8a6d12;--blk:#0d0d0b;--line:#e8e6d6;--ok:#7bd88a;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%238fb0ff' stroke-opacity='.16' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 12l3 7 7 1-5 5 2 8-7-4-7 4 2-8-5-5 7-1z'/%3E%3Crect x='78' y='14' width='20' height='20'/%3E%3Cpath d='M88 14v20M78 24h20'/%3E%3Cpath d='M20 98l22-22 8 8-22 22-10 2zM42 76l6-6 8 8-6 6'/%3E%3Ccircle cx='90' cy='84' r='9'/%3E%3Cpath d='M97 91l10 10'/%3E%3C/svg%3E")}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper) var(--pat);color:var(--ink);font-family:"Libre Baskerville",Georgia,serif;line-height:1.5}
+body{padding-bottom:70px}
+main{max-width:760px;margin:0 auto;padding:16px 16px 40px;background:color-mix(in srgb,var(--paper) 90%,transparent);min-height:100vh}
+@media (min-width:800px){main{border-inline:3px double var(--line)}}
+header{border-bottom:4px double var(--line);padding-bottom:10px;margin-bottom:14px;text-align:center}
+h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(30px,9vw,46px);margin:0;color:var(--red);letter-spacing:1px;line-height:1.1}
+header p{margin:4px 0 0;font-size:14px}
+.gridwrap{overflow-x:auto;display:flex;justify-content:center}
+#grid{--cs:min(36px,calc((100vw - 40px)/10));display:grid;grid-template-columns:repeat(10,var(--cs));grid-auto-rows:var(--cs);border:2px solid var(--line);width:max-content;background:var(--blk)}
+.blk{background:var(--blk)}
+.cell{position:relative;background:var(--paper);border:1px solid var(--line)}
+.cell.in-word{background:var(--hl)}
+.cell.cur{background:var(--hl2)}
+.cell .num{position:absolute;top:1px;left:2px;font-size:calc(var(--cs)*.26);line-height:1;font-family:"Libre Baskerville",serif;pointer-events:none}
+.cell input{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;text-align:center;font-family:Caveat,"Comic Sans MS",cursive;font-weight:700;font-size:calc(var(--cs)*.72);color:var(--pen);text-transform:uppercase;padding:calc(var(--cs)*.18) 0 0;caret-color:transparent;outline:none;border-radius:0}
+.cell.wrong input{color:var(--red);text-decoration:line-through}
+.cell.hint input{color:var(--ink)}
+.cell input:focus-visible{outline:3px solid var(--pen);outline-offset:-3px}
+#now{margin:12px 0 4px;text-align:center;min-height:3em;font-size:15px}
+#now b{color:var(--red)}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 6px}
+button{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:2px solid var(--line);padding:8px 14px;cursor:pointer;min-height:40px}
+button:active{background:var(--hl)}
+button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+[hidden]{display:none!important}
+#bNext{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+#lvl{font-weight:700}
+.pk{font-size:14px}
+#pick{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:2px solid var(--line);padding:4px 8px;margin-left:6px}
+#msg{text-align:center;min-height:1.6em;font-weight:700;color:var(--ok)}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;border-top:4px double var(--line);padding-top:12px}
+@media (max-width:520px){.clues{grid-template-columns:1fr}}
+h2{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:18px;margin:0 0 6px;color:var(--red)}
+ol{list-style:none;margin:0;padding:0}
+li{padding:5px 4px;font-size:14px;cursor:pointer;border-bottom:1px dotted var(--line)}
+li b{display:inline-block;min-width:1.6em}
+li.on{background:var(--hl)}
+li.done{text-decoration:line-through;opacity:.6}
+</style>
+</head>
+<body>
+<main>
+<header><h1>TTS Klasik</h1><p>Teka-teki silang seperti majalah zaman dulu</p><p id="lvl"></p><label class="pk">Pilih level <select id="pick"></select></label></header>
+<div class="gridwrap"><div id="grid" role="grid" aria-label="Kotak teka-teki silang"></div></div>
+<div id="now"></div>
+<div class="bar">
+<button id="bHint">Beri huruf</button>
+<button id="bCheck">Periksa</button>
+<button id="bReset">Ulangi</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+<div class="bar"><button id="bNext" hidden>Lanjut</button></div>
+<div class="clues">
+<section><h2>Mendatar</h2><ol id="lA"></ol></section>
+<section><h2>Menurun</h2><ol id="lD"></ol></section>
+</div>
+</main>
+<script>
+const RAW="KUCING=Hewan peliharaan yang mengeong;ANJING=Hewan setia yang menggonggong;KUDA=Hewan tunggangan yang berlari kencang;SAPI=Penghasil susu dan daging;KAMBING=Hewan berjanggut yang mengembik;AYAM=Unggas yang berkokok di pagi hari;BEBEK=Unggas yang berenang dan berbunyi kwek;IKAN=Hewan air yang bernapas dengan insang;GAJAH=Hewan besar berbelalai;HARIMAU=Kucing besar bergaris loreng;SINGA=Raja hutan berbulu surai;KERA=Primata pemakan pisang;ULAR=Reptil melata tanpa kaki;KATAK=Hewan yang melompat dan berkuak;KELINCI=Hewan bertelinga panjang pemakan wortel;BURUNG=Hewan bersayap yang bisa terbang;LEBAH=Serangga penghasil madu;SEMUT=Serangga kecil pekerja keras;NYAMUK=Serangga penghisap darah;BUAYA=Reptil bergigi tajam di sungai;PENYU=Reptil laut bertempurung;PAUS=Mamalia laut terbesar;HIU=Ikan buas bersirip tajam;KEPITING=Hewan bercapit yang berjalan menyamping;UDANG=Hewan laut berkulit keras;MANGGA=Buah kuning manis berbiji besar;NANAS=Buah berduri dengan mahkota daun;ANGGUR=Buah kecil bergerombol;JERUK=Buah bulat oranye yang asam segar;PISANG=Buah kuning yang dikupas;APEL=Buah yang jatuh menimpa Newton;SEMANGKA=Buah besar hijau berdaging merah;DURIAN=Raja buah berduri dan berbau tajam;PEPAYA=Buah oranye berbiji hitam;KELAPA=Buah pohon palem yang airnya segar;SALAK=Buah bersisik, rasanya sepat manis;NASI=Makanan pokok dari beras;MIE=Makanan panjang dari tepung;BAKSO=Makanan bulat berkuah;SATE=Daging tusuk yang dibakar;SOTO=Sup berkuah kuning khas Nusantara;RENDANG=Masakan daging berbumbu dari Minangkabau;TEMPE=Makanan dari kedelai yang difermentasi;TAHU=Olahan kedelai berwarna putih;ROTI=Makanan dari tepung yang dipanggang;KUE=Makanan manis untuk acara;SUSU=Minuman putih dari sapi;TEH=Minuman seduhan daun;KOPI=Minuman hitam dari biji yang diseduh;GULA=Pemanis yang dibuat dari tebu;GARAM=Bumbu dapur yang rasanya asin;CABAI=Bumbu yang membuat mulut kepedasan;BAWANG=Bumbu yang membuat menangis saat diiris;JAHE=Rimpang hangat untuk wedang;MADU=Cairan manis dari lebah;TELUR=Hasil ayam yang bisa didadar;SAYUR=Makanan sehat dari tumbuhan hijau;WORTEL=Sayuran oranye kesukaan kelinci;KENTANG=Umbi yang sering digoreng;TOMAT=Buah merah untuk membuat saus;JAGUNG=Tanaman berbiji kuning, enak dibakar;SINGKONG=Umbi akar bahan keripik;HUJAN=Air yang turun dari langit;BATU=Benda keras dari bumi;BUKIT=Tanah tinggi yang lebih rendah dari gunung;GUNUNG=Tanah tinggi yang bisa meletus;LAUT=Perairan luas yang asin;SUNGAI=Aliran air menuju laut;DANAU=Perairan luas yang dikelilingi daratan;PANTAI=Tepi laut berpasir;HUTAN=Tempat banyak pepohonan;POHON=Tumbuhan berbatang besar;DAUN=Bagian hijau pohon;AKAR=Bagian tanaman di dalam tanah;BUNGA=Tanaman berkelopak yang harum;ANGIN=Udara yang bergerak;AWAN=Gumpalan putih di langit;BULAN=Satelit alami Bumi;BINTANG=Titik bercahaya di langit malam;MATAHARI=Pusat tata surya, sumber cahaya;PELANGI=Lengkung tujuh warna sesudah hujan;PETIR=Kilatan cahaya saat badai;PASIR=Butiran halus di pantai;TANAH=Lapisan tempat tanaman tumbuh;API=Penghasil panas dan cahaya;AIR=Cairan bening untuk minum;LANGIT=Hamparan biru di atas kepala;BUMI=Planet tempat kita tinggal;PULAU=Daratan yang dikelilingi air;SAWAH=Ladang tempat padi ditanam;PADI=Tanaman penghasil beras;RUMAH=Tempat tinggal;MEJA=Perabot untuk meletakkan makanan;KURSI=Tempat duduk berkaki empat;PINTU=Jalan masuk ke ruangan;JENDELA=Lubang berkaca di dinding;ATAP=Bagian rumah paling atas;LEMARI=Tempat menyimpan pakaian;KASUR=Alas empuk untuk tidur;BANTAL=Alas kepala saat tidur;SEPATU=Alas kaki tertutup;TOPI=Penutup kepala;BAJU=Pakaian bagian atas;CELANA=Pakaian bagian bawah berkaki dua;TAS=Tempat membawa buku dan perlengkapan;BUKU=Lembaran bertulisan yang dibaca;PENA=Alat tulis bertinta;PENSIL=Alat tulis yang bisa dihapus;JAM=Penunjuk waktu;PAYUNG=Pelindung dari hujan;SAPU=Alat pembersih lantai berbulu;PISAU=Alat pemotong tajam;SENDOK=Alat makan untuk sup;PIRING=Wadah nasi di meja makan;GELAS=Wadah minum bening;KUNCI=Alat pembuka gembok;LAMPU=Penerang ruangan;RADIO=Alat penyiar suara gelombang;SEPEDA=Kendaraan roda dua yang dikayuh;MOBIL=Kendaraan roda empat;KAPAL=Kendaraan pengarung laut;PESAWAT=Kendaraan terbang;KERETA=Kendaraan di atas rel;BECAK=Kendaraan roda tiga yang dikayuh;PASAR=Tempat jual beli tradisional;SEKOLAH=Tempat belajar murid;MASJID=Tempat ibadah umat Islam;JALAN=Jalur untuk kendaraan;JEMBATAN=Penghubung dua tepi sungai;KOTA=Wilayah ramai penuh gedung;DESA=Permukiman di pedesaan;MATA=Alat untuk melihat;TELINGA=Alat pendengaran;HIDUNG=Alat penciuman;MULUT=Tempat masuk makanan;GIGI=Bagian mulut untuk mengunyah;TANGAN=Anggota gerak untuk memegang;KAKI=Anggota gerak untuk berjalan;JARI=Ujung tangan berjumlah lima;RAMBUT=Helai di kepala;JANTUNG=Organ pemompa darah;OTAK=Organ untuk berpikir;DARAH=Cairan merah dalam tubuh;PERUT=Bagian tubuh tempat lambung;ANAK=Buah hati orang tua;IBU=Orang tua perempuan;AYAH=Orang tua laki-laki;ADIK=Saudara yang lebih muda;GURU=Pengajar di sekolah;DOKTER=Orang yang mengobati sakit;PETANI=Orang yang bercocok tanam;NELAYAN=Orang yang menangkap ikan;RAJA=Pemimpin sebuah kerajaan;ANDA=Kata sapaan sopan untuk kamu;USIA=Jumlah tahun hidup seseorang;ERA=Zaman atau masa;SATU=Bilangan pertama;DUA=Bilangan setelah satu;TIGA=Bilangan setelah dua;EMPAT=Jumlah kaki kursi;LIMA=Jumlah jari satu tangan;TUJUH=Jumlah hari dalam seminggu;MERAH=Warna darah;HIJAU=Warna daun;BIRU=Warna langit cerah;KUNING=Warna pisang matang;PUTIH=Warna susu;HITAM=Warna arang;BESAR=Lawan kata kecil;KECIL=Lawan kata besar;PANAS=Lawan kata dingin;DINGIN=Lawan kata panas;BARU=Lawan kata lama;LAMA=Lawan kata baru;TINGGI=Lawan kata rendah;RAMAI=Lawan kata sepi;ADA=Lawan kata tiada;MALAM=Lawan kata siang;PAGI=Waktu matahari terbit;SORE=Waktu menjelang malam;TAHUN=Dua belas bulan;MINGGU=Tujuh hari;SENIN=Hari pertama kerja;MAKAN=Memasukkan santapan ke mulut;MINUM=Menenggak air;TIDUR=Beristirahat dengan mata terpejam;LARI=Bergerak cepat dengan kaki;BACA=Memahami tulisan;TULIS=Membuat huruf di kertas;NYANYI=Bersuara dengan nada;MANDI=Membersihkan badan dengan air";
+const BANK=[...new Map(RAW.split(";").map(x=>{const i=x.indexOf("=");return[x.slice(0,i),x.slice(i+1)]})).entries()];
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function gen(lv){
+ const T=Math.min(5+Math.floor(lv*.13),18),N=21,minL=lv<25?3:lv<55?4:5,MAX=lv<30?11:lv<70?13:15;
+ let best=null;
+ for(let at=0;at<80;at++){
+  const R=rng(lv*977+at*31+7);
+  const pool=BANK.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).sort((a,b)=>(b[0].length>=minL)-(a[0].length>=minL));
+  const G=[...Array(N)].map(()=>Array(N).fill(null)),pl=[],used=new Set();
+  let b0=N,b1=-1,b2=N,b3=-1;
+  const at_=(r,c)=>r>=0&&c>=0&&r<N&&c<N?G[r][c]:null;
+  const ok=(w,r,c,d)=>{
+   const L=w.length,dr=d==="D"?1:0,dc=1-dr,er=r+dr*(L-1),ec=c+dc*(L-1);
+   if(r<0||c<0||er>=N||ec>=N)return false;
+   if(Math.max(b1,er)-Math.min(b0,r)+1>MAX||Math.max(b3,ec)-Math.min(b2,c)+1>MAX)return false;
+   if(at_(r-dr,c-dc)||at_(er+dr,ec+dc))return false;
+   let x=0;
+   for(let i=0;i<L;i++){const rr=r+dr*i,cc=c+dc*i,cur=G[rr][cc];
+    if(cur){if(cur.ch!==w[i]||cur.dirs.includes(d))return false;x++}
+    else if(at_(rr+dc,cc+dr)||at_(rr-dc,cc-dr))return false}
+   return x>=1&&x<L;
+  };
+  const put=(x,r,c,d)=>{const w=x[0],dr=d==="D"?1:0,dc=1-dr;
+   for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i;if(G[rr][cc])G[rr][cc].dirs.push(d);else G[rr][cc]={ch:w[i],dirs:[d]}}
+   b0=Math.min(b0,r);b1=Math.max(b1,r+dr*(w.length-1));b2=Math.min(b2,c);b3=Math.max(b3,c+dc*(w.length-1));
+   used.add(w);pl.push({a:w,r,c,d,t:x[1]})};
+  const f=pool.find(x=>x[0].length>=5&&x[0].length<=8);
+  put(f,N>>1,(N-f[0].length)>>1,"A");
+  for(const x of pool){
+   if(pl.length>=T)break;if(used.has(x[0]))continue;
+   const w=x[0],cand=[];
+   for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cur=G[r][c];if(!cur)continue;
+    for(let i=0;i<w.length;i++)if(w[i]===cur.ch)for(const d of["A","D"]){const sr=r-(d==="D"?i:0),sc=c-(d==="A"?i:0);if(ok(w,sr,sc,d))cand.push([sr,sc,d])}}
+   if(cand.length){const p=cand[Math.floor(R()*cand.length)];put(x,p[0],p[1],p[2])}
+  }
+  if(!best||pl.length>best.length)best=pl;
+  if(pl.length>=T)break;
+ }
+ const mr=Math.min(...best.map(w=>w.r)),mc=Math.min(...best.map(w=>w.c));
+ best.forEach(w=>{w.r-=mr;w.c-=mc;w.cells=[]});
+ return best;
+}
+const K=(r,c)=>r+","+c,TOTAL=100;
+const grid=document.getElementById("grid"),nextB=document.getElementById("bNext"),msg=document.getElementById("msg"),pickEl=document.getElementById("pick");
+let L=0,W,cell,inp,el,sel,ROWS,COLS,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("tts-done")||"[]"))}catch(e){}
+function opts(){pickEl.innerHTML="";for(let i=0;i<TOTAL;i++){const o=document.createElement("option");o.value=i;o.textContent="Level "+(i+1)+(done.has(i)?" ✓":"");pickEl.appendChild(o)}pickEl.value=L}
+function load(l){
+ L=l;grid.innerHTML="";lA.innerHTML="";lD.innerHTML="";msg.textContent="";msg.style.color="";nextB.hidden=true;
+ document.getElementById("lvl").textContent="Level "+(l+1)+" dari "+TOTAL;pickEl.value=l;
+ try{localStorage.setItem("tts-lvl",l)}catch(e){}
+ W=gen(l+1);cell={};inp={};el={};
+ ROWS=Math.max(...W.map(w=>w.r+(w.d==="D"?w.a.length:1)));COLS=Math.max(...W.map(w=>w.c+(w.d==="A"?w.a.length:1)));
+ grid.style.setProperty("--cs","min(36px,calc((100vw - 40px)/"+COLS+"))");grid.style.gridTemplateColumns="repeat("+COLS+",var(--cs))";
+ W.forEach(w=>{for(let i=0;i<w.a.length;i++){const r=w.r+(w.d==="D"?i:0),c=w.c+(w.d==="A"?i:0),k=K(r,c);const o=cell[k]||(cell[k]={r,c,ans:w.a[i],num:0,A:null,D:null});o[w.d]=w;w.cells.push(o)}});
+ let n=0;
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const o=cell[K(r,c)];if(!o)continue;const s=[o.A,o.D].filter(w=>w&&w.r===r&&w.c===c);if(s.length){o.num=++n;s.forEach(w=>w.n=o.num)}}
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const o=cell[K(r,c)];
+  if(!o){const b=document.createElement("div");b.className="blk";grid.appendChild(b);continue}
+  const d=document.createElement("div");d.className="cell";
+  if(o.num){const s=document.createElement("span");s.className="num";s.textContent=o.num;d.appendChild(s)}
+  const i=document.createElement("input");i.maxLength=2;i.autocomplete="off";i.autocapitalize="characters";i.spellcheck=false;i.setAttribute("aria-label","Baris "+(r+1)+" kolom "+(c+1));
+  d.appendChild(i);grid.appendChild(d);inp[K(r,c)]=i;el[K(r,c)]=d;
+  i.addEventListener("click",()=>{const same=sel&&sel.o===o;if(same&&o.A&&o.D)pick(o,sel.dir==="A"?"D":"A");else pick(o,same?sel.dir:undefined)});
+  i.addEventListener("input",()=>{const v=(i.value.match(/[a-zA-Z]/g)||[]).pop();i.value=v?v.toUpperCase():"";el[K(r,c)].classList.remove("wrong","hint");if(v)step(1);paint();win()});
+  i.addEventListener("keydown",e=>{
+   const m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+   if(m){e.preventDefault();go(m[0],m[1]);return}
+   if(e.key==="Backspace"){e.preventDefault();if(i.value){i.value="";el[K(r,c)].classList.remove("wrong","hint")}else{step(-1);const p=sel.o;inp[K(p.r,p.c)].value="";el[K(p.r,p.c)].classList.remove("wrong","hint")}paint();return}
+   if(e.key===" "){e.preventDefault();if(o.A&&o.D)pick(o,sel.dir==="A"?"D":"A")}
+  });
+ }
+ W.forEach(w=>{const li=document.createElement("li");li.id="c"+w.d+w.n;li.innerHTML="<b>"+w.n+".</b> "+w.t;li.onclick=()=>pick(w.cells[0],w.d);document.getElementById(w.d==="A"?"lA":"lD").appendChild(li)});
+ ["lA","lD"].forEach(id=>{const ol=document.getElementById(id);[...ol.children].sort((a,b)=>parseInt(a.id.slice(2))-parseInt(b.id.slice(2))).forEach(x=>ol.appendChild(x))});
+ sel=null;pick(Object.values(cell).find(o=>o.num===1),"A");window.scrollTo(0,0);
+}
+function pick(o,dir){dir=dir||(o.A?"A":"D");if(!o[dir])dir=dir==="A"?"D":"A";sel={o,dir};inp[K(o.r,o.c)].focus({preventScroll:true});paint()}
+function step(dx){const w=sel.o[sel.dir];const i=w.cells.indexOf(sel.o)+dx;if(i>=0&&i<w.cells.length)pick(w.cells[i],sel.dir)}
+function go(dr,dc){let r=sel.o.r+dr,c=sel.o.c+dc;while(r>=0&&r<ROWS&&c>=0&&c<COLS){const o=cell[K(r,c)];if(o){pick(o,dr?"D":"A");return}r+=dr;c+=dc}}
+function paint(){
+ Object.values(el).forEach(d=>d.classList.remove("in-word","cur"));
+ document.querySelectorAll("li").forEach(l=>l.classList.remove("on"));
+ const w=sel.o[sel.dir];
+ w.cells.forEach(o=>el[K(o.r,o.c)].classList.add("in-word"));
+ el[K(sel.o.r,sel.o.c)].classList.add("cur");
+ const li=document.getElementById("c"+w.d+w.n);if(li)li.classList.add("on");
+ document.getElementById("now").innerHTML="<b>"+w.n+" "+(w.d==="A"?"Mendatar":"Menurun")+"</b> ("+w.a.length+" huruf)<br>"+w.t;
+ W.forEach(x=>{const l=document.getElementById("c"+x.d+x.n);if(l)l.classList.toggle("done",x.cells.every(o=>inp[K(o.r,o.c)].value===o.ans))});
+}
+function win(){
+ const ok=Object.values(cell).every(o=>inp[K(o.r,o.c)].value===o.ans);
+ if(!ok){msg.textContent="";nextB.hidden=true;return}
+ const last=L===TOTAL-1;
+ if(!done.has(L)){done.add(L);try{localStorage.setItem("tts-done",JSON.stringify([...done]))}catch(e){}opts()}
+ msg.style.color="var(--ok)";
+ msg.textContent=last?"Hebat! Kamu sudah menamatkan semua "+TOTAL+" level.":"Selamat! Level "+(L+1)+" selesai.";
+ nextB.textContent=last?"Main lagi dari Level 1":"Lanjut ke Level "+(L+2);
+ nextB.hidden=false;nextB.focus();
+}
+nextB.onclick=async()=>{await maybeInterstitial();load((L+1)%TOTAL)};
+pickEl.onchange=()=>load(+pickEl.value);
+document.getElementById("bHint").onclick=()=>{const o=sel.o;inp[K(o.r,o.c)].value=o.ans;el[K(o.r,o.c)].classList.remove("wrong");el[K(o.r,o.c)].classList.add("hint");paint();win()};
+document.getElementById("bCheck").onclick=()=>{let bad=0;Object.values(cell).forEach(o=>{const v=inp[K(o.r,o.c)].value,w=v&&v!==o.ans;el[K(o.r,o.c)].classList.toggle("wrong",!!w);if(w)bad++});if(bad){msg.textContent=bad+" kotak masih salah (dicoret merah).";msg.style.color="var(--red)"}else{msg.textContent="Belum ada yang salah. Lanjutkan!";msg.style.color="var(--ok)";win()}};
+document.getElementById("bReset").onclick=()=>load(L);
+try{L=Math.min(TOTAL-1,Math.max(0,parseInt(localStorage.getItem("tts-lvl"))||0))}catch(e){}
+opts();load(L);
+
+/* ===== AdMob (diisi otomatis dari config.json saat build) ===== */
+const TEST=__TEST__;
+const BANNER="__BANNER__",INTER="__INTER__";
+const AdMob=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+let wins=0;
+async function initAds(){
+ if(!AdMob)return;
+ try{
+  await AdMob.initialize({});
+  await AdMob.showBanner({adId:BANNER,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:TEST});
+  await AdMob.prepareInterstitial({adId:INTER,isTesting:TEST});
+ }catch(e){console.log("ads",e)}
+}
+async function maybeInterstitial(){
+ if(!AdMob||++wins%3)return;
+ try{await AdMob.showInterstitial();await AdMob.prepareInterstitial({adId:INTER,isTesting:TEST})}catch(e){}
+}
+initAds();
+</script>
+</body>
+</html>
